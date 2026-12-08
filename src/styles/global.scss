@@ -51,7 +51,7 @@ input.keyboard-focus {
     width: 100%;
 }
 
-button:not(.link):not(.vjs-button):not(.keyboard__key):not(.download-result):not(.unstyled) {
+button:not(.link):not(.media-button):not(.keyboard__key):not(.download-result):not(.unstyled) {
     background: linear-gradient(orange, gold);
     border: none;
     padding: 0.5rem 1rem;
@@ -63,8 +63,8 @@ button:not(.link):not(.vjs-button):not(.keyboard__key):not(.download-result):not
     font-size: 0.75rem;
 }
 
-button:not(.link):not(.vjs-button):not(.keyboard__key):not(.download-result):not(.unstyled):not(.secondary):hover,
-button:not(.link):not(.vjs-button):not(.keyboard__key):not(.download-result):not(.unstyled):not(.secondary):focus {
+button:not(.link):not(.media-button):not(.keyboard__key):not(.download-result):not(.unstyled):not(.secondary):hover,
+button:not(.link):not(.media-button):not(.keyboard__key):not(.download-result):not(.unstyled):not(.secondary):focus {
     outline: none;
     box-shadow: 0px 0px 20px orange;
     transform: scale(0.95);
@@ -150,12 +150,7 @@ button {
     display: none;
 }
 
-.video-js {
-    width: 100%;
-    height: 100%;
-}
-
-.overlay .video-js .vjs-control-bar,
+.overlay .app-video-player .video-controls,
 .display-none {
     display: none;
 }
@@ -164,118 +159,89 @@ button {
     pointer-events: none;
 }
 
-#video.video-js {
+.showingOverlay .video-controls {
+    filter: opacity(0);
+}
 
-    &.vjs-user-inactive {
-        .vjs-control-bar {
-            transform: scale(1.15);
-        }
-    }
+.app-video-player {
+    border-radius: 0;
 
-    .vjs-control-bar {
+    .video-controls {
         width: 80%;
-        bottom: 50px;
+        border: 0 !important;
         margin: 0 auto;
-        height: 50px;
-        padding: 0.5rem 1rem 0 1rem;
-        border-radius: 99rem;
+        bottom: 1.5rem;
         backdrop-filter: blur(10px);
         background: rgba(43, 51, 63, 0.63);
         box-shadow: 0px 10px 40px #00000087;
         transform: scale(1.2);
         transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-
-        .vjs-progress-holder {
-            margin-top: -10px;
-        }
     }
 
-    .vjs-control {
-        box-shadow: none;
+    .video-controls-content::after {
+        display: none !important;
     }
 
-    .vjs-current-time {
-        display: block;
-    }
-}
-
-.showingOverlay #video.video-js .vjs-control-bar {
-    opacity: 0;
-}
-
-.thumbnailsActive #video.video-js .vjs-control-bar {
-    opacity: 1;
-}
-
-
-/* For TV control */
-.vjs-control-bar.tv-control {
-    background: transparent;
-    backdrop-filter: none;
-
-    .vjs-volume-panel {
+    .video-controls-center-button {
         display: none;
     }
 
-    .vjs-progress-holder {
-        height: 1.3em;
-        border-radius: 50px;
-    }
-
-    .vjs-play-progress::before {
+    .media-pip-button,
+    .media-settings-menu-trigger {
         display: none;
     }
 
-    button {
+    .media-captions-button[aria-label="Disable captions"] {
+        color: gold !important;
+    }
+
+    .video-status-indicators {
         display: none;
     }
 }
 
-.vjs-control-bar.tv-control .vjs-load-progress,
-.vjs-control-bar.tv-control .vjs-play-progress {
-    border-radius: 50px;
-}
-
-.video-js .vjs-load-progress, .video-js .vjs-load-progress div {
-    background: rgb(107, 124, 148) !important;
-}
-
-.vjs-text-track-cue div {
+::cue {
     background: transparent !important;
+    font-size: 2.25rem;
     text-shadow: 0px 0px 10px black,
         -2px 2px 0 black,
         2px -2px 0 black,
         -2px -2px 0 black;
 }
 
-.vjs-subs-caps-button {
-    display: none;
-}
+/* For TV control */
+.video-controls.tv-control {
+    .video-controls-volume-button {
+        display: none;
+    }
 
-.captionsAvailable .vjs-subs-caps-button {
-    display: initial;
-}
+    .media-slider-track {
+        height: 1.3em;
+        border-radius: 50px;
+        padding: 0 2rem;
+    }
 
-.vjs-subs-caps-button .vjs-menu {
-    display: none !important;
-}
+    button {
+        display: none;
+    }
 
-.captions .vjs-subs-caps-button .vjs-icon-placeholder:before {
-    color: gold !important;
-}
-
-.partyMode .video-js.vjs-playing .vjs-tech {
-    pointer-events: none;
+    .media-slider-buffer,
+    .media-slider-fill {
+        border-radius: 50px;
+    }
 }
 
 .splide {
     width: calc(100% + 5rem);
     margin-left: -3rem;
 }
-
+.videoPlayer .splide {
+    width: calc(100% + 2rem);
+}
 .splide__track {
     padding: 1rem 0 0 3rem !important;
 }
+
 
 @media screen and (max-width: 1000px) {
     html {

@@ -9,9 +9,9 @@ import MoveFile from '../MoveFile/MoveFile'
 import RenameFile from '@/components/ui/RenameFile/RenameFile'
 import { renameFile as submitRename } from '@/components/ui/RenameFile/RenameFile'
 
-import VideoPlayer from '@/components/VideoPlayer/VideoPlayer'
 import styles from './File.module.scss'
 import Spinner from '../Spinner/Spinner'
+import PlayerWrapper from '@/components/VideoPlayer/PlayerWrapper'
 
 const File = ({ data, list, link=false }) => {
     const contextMenuFunctions = useContext(ContextMenuContext)
@@ -103,7 +103,7 @@ const File = ({ data, list, link=false }) => {
             if (link) return
             messageFunctions.addMessage({
                 title: data.name,
-                body: <VideoPlayer
+                body: <PlayerWrapper
                     fileId={data.id}
                     name={data.name}
                     mimetype={data.mimetype}

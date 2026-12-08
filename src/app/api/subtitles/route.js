@@ -53,7 +53,11 @@ const convertSrtCue = (caption) => {
 
 const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     // strip extension from name, if necessary
-    name = name.split('.').slice(0, -1).join('.')
+    const split = name.split('.')
+    name = split[0]
+    if (split.length > 1) {
+        name = split.slice(0, -1).join('.')
+    }
 
     // Get movie search results and select the first one
     let movieResults = await fetch(`https://api.subsource.net/api/v1/movies/search?searchType=text&q=${name}`, {
@@ -62,6 +66,7 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
         }
     })
     movieResults = await movieResults.json()
+    console.log(movieResults)
     if (movieResults.data.length === 0) {
         return false
     }
@@ -94,12 +99,17 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     fs.mkdirSync(tempPathName)
     fs.writeFileSync(`${tempPathName}/subtitles-${id}.zip`, Buffer.from(subtitles))
 
-    // Extract first entry
+    // Extract first SRT entry
     const zip = new Zip(`${tempPathName}/subtitles-${id}.zip`)
-    const subtitleFile = zip.getEntries()[0]
-    const subtitleData = zip.readAsText(subtitleFile)
+    const subtitleFile = zip.getEntries().find(
+        e => !e.isDirectory && e.entryName.toLowerCase().endsWith('srt')
+    ) ?? null
+    if (!subtitleFile) {
+        return false
+    }
 
     // Convert to .vtt and write to disk and database
+    const subtitleData = zip.readAsText(subtitleFile)
     const vttData = srt2webvtt(subtitleData)
     const storedSubFile = await prisma.file.create({
         data: {

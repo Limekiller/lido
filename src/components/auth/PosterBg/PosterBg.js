@@ -32,9 +32,7 @@ const PosterBg = () => {
             })
         })
       }, 500)
-      return () => {
-        second
-      }
+      return () => {}
     }, [])
 
     const content = () => {

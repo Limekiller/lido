@@ -14,8 +14,7 @@ const MessageContainer = ({ children }) => {
         SpatialNavigation.disable('contextMenu')
         SpatialNavigation.add(`message-${id}`, {
             selector: `
-                #message-${id} button,
-                #message-${id} button.vjs-control,
+                #message-${id} button:not(.media-button),
                 #message-${id} input
             `,
             defaultElement: `#message-${id} button`
@@ -28,8 +27,7 @@ const MessageContainer = ({ children }) => {
         SpatialNavigation.disable('contextMenu')
         SpatialNavigation.add(`message-${id}`, {
             selector: `
-                #message-${id} button,
-                #message-${id} button.vjs-control,
+                #message-${id} button:not(.media-button),
                 #message-${id} input
             `,
             defaultElement: `#message-${id} button`

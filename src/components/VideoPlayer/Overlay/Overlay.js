@@ -31,7 +31,8 @@ const Overlay = ({
     }
 
     return <div
-        className={`${styles.Overlay} ${styles.overlay} ${show ? '' : styles.hidden}`}
+        className={`${styles.Overlay} ${styles.overlay} ${show ? '' : `${styles.hidden} hidden`}`}
+        id="overlay"
         inert={!show}
     >
         <img alt="Poster for media" src={`https://image.tmdb.org/t/p/w300_and_h450_bestv2/${metadata.poster_path}`} />
@@ -55,7 +56,8 @@ const Overlay = ({
                     id='playVideo'
                     className={`unstyled ${styles.playVideo}`}
                     onClick={() => {
-                        player.current.play()
+                        player.play()
+                        document.querySelector('video').classList.add('hasInitiatedPlay')
                         setShowOverlay(0)
                     }}
                 >
@@ -63,6 +65,7 @@ const Overlay = ({
                 </button>
                 {!partyModeActive ? <>
                     <button
+                        title="Back"
                         className={`secondary ${styles.back}`}
                         onClick={messageFunctions.popMessage}
                     >
@@ -70,6 +73,7 @@ const Overlay = ({
                     </button>
                     <div className={styles.actions}>
                         <button
+                            title="Rename"
                             className={`unstyled ${styles.option}`}
                             onClick={() => messageFunctions.addMessage({
                                 title: "Rename file",
@@ -80,6 +84,7 @@ const Overlay = ({
                             <span className="material-icons">border_color</span>
                         </button>
                         <button
+                            title="Delete"
                             className={`unstyled ${styles.option}`}
                             onClick={() => messageFunctions.addMessage({
                                 title: "Are you sure?",
@@ -89,20 +94,24 @@ const Overlay = ({
                         >
                             <span className="material-icons">delete</span>
                         </button>
-                        <button
+                        <a                                 
                             className={`unstyled ${styles.option}`}
+                            href={`/api/video/${fileId}?mime=${mimetype}&download=true`}
+                            title="Download"
                         >
-                            <a href={`/api/video/${fileId}?mime=${mimetype}&download=true`}>
+                            <button className={`unstyled`}>
                                 <span className="material-icons">download</span>
-                            </a>
-                        </button>
-                        <button
+                            </button>
+                        </a>
+                        <Link 
+                            href={`/party/?fileId=${fileId}&mime=${mimetype}`}
+                            title="Start a watchparty"
                             className={`unstyled ${styles.option}`}
                         >
-                            <Link href={`/party/?fileId=${fileId}&mime=${mimetype}`}>
-                                <span className="material-icons">celebration</span>
-                            </Link>
-                        </button>
+                            <button className={`unstyled `}>
+                                    <span className="material-icons">celebration</span>
+                            </button>
+                        </Link>
                     </div></>
                 : "" }
             </div>

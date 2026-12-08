@@ -57,7 +57,7 @@ const TimestampSelector = ({
         }
 
         if (!active) return
-        const currIndex = Math.floor(playerRef.current.currentTime() / (duration / numberOfThumbnails))
+        const currIndex = Math.floor(playerRef.currentTime / (duration / numberOfThumbnails))
         slider.current.splide.go(currIndex - 3)
         setTimeout(() => document.querySelector(`#thumbnail-${currIndex}`).focus(), 200)
     }, [active])
@@ -86,7 +86,7 @@ const TimestampSelector = ({
                 <button
                     className={`${styles.thumbnail} unstyled`}
                     id={`thumbnail-${i}`}
-                    onClick={() => playerRef.current.currentTime(rawTimestamp)}
+                    onClick={() => playerRef.seek(rawTimestamp)}
                 >
                     <img src={thumbnails[i] ? `data:image/jpeg;base64,${thumbnails[i]}` : 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Loading_icon.gif?20151024034921' } />
                     {timestamp}

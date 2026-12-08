@@ -11,6 +11,10 @@
         background: none;
         box-shadow: none !important;
         z-index: 1;
+
+        @media screen and (max-width: 1000px) {
+            font-size: 1rem;
+        }
     }
 
     .mask {

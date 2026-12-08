@@ -1,15 +1,16 @@
 "use client"
 
-import { useState, useEffect, useContext } from 'react'
+import { useState, useEffect, useContext, useRef } from 'react'
 import MessageContext from '@/lib/contexts/MessageContext'
 
-import VideoPlayer from '../VideoPlayer'
 import styles from './NextVideoTimer.module.scss'
+import PlayerWrapper from '../PlayerWrapper'
 
 const NextVideoTimer = ({
     player,
     nextEpisode
 }) => {
+    const timerRef = useRef();
     const messageFunctions = useContext(MessageContext)
 
     const [show, setShow] = useState(false)
@@ -17,36 +18,37 @@ const NextVideoTimer = ({
 
     useEffect(() => {
         const reportUserActivity = () => {
-            if (player.current.duration() - player.current.currentTime() < 40) {
+            if (player.duration - player.currentTime < 40) {
                 setUserInput(true)
                 setShow(false)
             }
         }
 
         const timeLeftChecker = e => {
-            if (!nextEpisode || userInput || !player.current.duration()) return
+            if (!nextEpisode || userInput || !player.duration) return
+            if (player.duration - player.currentTime > 40) return
 
-            if (player.current.duration() - player.current.currentTime() > 40) return
             setShow(true)
-
-            if (player.current.duration() - player.current.currentTime() > 30) return
-            clearInterval(nextEpChecker)
-            
-            messageFunctions.replaceMessage({
-                title: nextEpisode.name,
-                body: <VideoPlayer
-                    fileId={nextEpisode.id}
-                    name={nextEpisode.name}
-                    mimetype={nextEpisode.mimetype}
-                    metadata={JSON.parse(nextEpisode.metadata)}
-                />,
-                hideBoilerplate: true
+            timerRef.current.addEventListener('animationend', () => {
+                clearInterval(nextEpChecker)
+                messageFunctions.replaceMessage({
+                    title: nextEpisode.name,
+                    body: <PlayerWrapper
+                        fileId={nextEpisode.id}
+                        name={nextEpisode.name}
+                        mimetype={nextEpisode.mimetype}
+                        metadata={JSON.parse(nextEpisode.metadata)}
+                    />,
+                    hideBoilerplate: true
+                })
+                setTimeout(() => document.querySelector(`#playVideo`).click(), 5000)
             })
-            setTimeout(() => document.querySelector(`#playVideo`).click(), 5000)
         }
+
         document.addEventListener('mousemove', reportUserActivity)
         document.addEventListener('keydown', reportUserActivity)
         const nextEpChecker = setInterval(timeLeftChecker, 2000)
+
         return () => {
             clearInterval(nextEpChecker)
             document.removeEventListener('mousemove', reportUserActivity)
@@ -61,7 +63,7 @@ const NextVideoTimer = ({
                 JSON.parse(nextEpisode.metadata).name || nextEpisode.name
         }
         </span>
-        <div className={styles.timer}></div>
+        <div ref={timerRef} className={styles.timer}></div>
     </div>
         : ""
 }

@@ -1,7 +1,7 @@
 "use client"
 
-import videojs from 'video.js'
-import 'video.js/dist/video-js.css'
+import '@videojs/react/video/skin.css';
+import { Video, VideoSkin } from '@videojs/react/video';
 
 import { useSession } from 'next-auth/react'
 import { useEffect, useState, useRef, useContext, useCallback } from 'react'
@@ -14,60 +14,52 @@ import NextVideoTimer from './NextVideoTimer/NextVideoTimer'
 import TimestampSelector from './TimestampSelector/TimestampSelector'
 
 import { addToWatchLog } from '@/lib/actions/user/file'
+import { Hotkey } from '@videojs/react';
 
 const VideoPlayer = ({
     fileId,
     mimetype,
     metadata,
     name,
-
     partyModeActive = false,
     roomId,
     partyListeners,
     lastAction,
+    usePlayer,
     chatOpen = false
 }) => {
+    const player = usePlayer();
     const session = useSession()
     const messageFunctions = useContext(MessageContext)
     const toastFunctions = useContext(ToastContext)
-    const playerRef = useRef(null)
 
-    const [playerEl, setPlayerEl] = useState(null)
     const [showOverlay, setShowOverlay] = useState(true)
-    const [captionsEnabled, setCaptionsEnabled] = useState(false)
-    const [captionsAvailable, setCaptionsAvailable] = useState(false)
     const [nextEpisode, setNextEpisode] = useState(null)
     const [thumbnailsActive, setthumbnailsActive] = useState(false)
-
-    // Used to initialize player
-    const onVideo = useCallback((el) => {
-        setPlayerEl(el);
-    }, []);
 
     const keyDownHandler = e => {
         if (document.querySelector('.videoPlayer').classList.contains('showingOverlay') && e.code !== 'Space') return
         if (document.activeElement.tagName === 'INPUT') return
 
-        playerRef.current.reportUserActivity()
-        document.querySelector('.vjs-control-bar').classList.add('tv-control')
-        const currTime = playerRef.current.currentTime()
+        // In VideoJS 10, the equivalent to "reportUserActivity" returns a callback
+        // that then has to be called in order to hide the controls. Come ON dude!
+        const comeOn = player.requestControlsLock()
+        comeOn()
+
+        document.querySelector('.video-controls').classList.add('tv-control')
+        const currTime = player.currentTime
 
         switch (e.code) {
             case "Space":
                 e.preventDefault()
-                playerRef.current.paused() ? playerRef.current.play() : playerRef.current.pause()
+                player.paused ? player.play() : player.pause()
                 document.querySelector(`#playVideo`).focus()
                 break;
 
             case "Enter":
-                const playerClassList = [...document.querySelector('#video').classList]
-                const hasJustStarted = playerClassList.slice(-1)[0] !== 'vjs-has-started'
-                if (
-                    (playerRef.current.paused() && !hasJustStarted) ||
-                    document.querySelector('.timestampSelector').classList.contains('active')
-                ) break
+                if (document.querySelector('.timestampSelector').classList.contains('active')) break
                 e.preventDefault()
-                playerRef.current.pause()
+                player.pause()
                 document.querySelector(`#playVideo`).focus()
                 break;
 
@@ -88,12 +80,12 @@ const VideoPlayer = ({
 
             case "ArrowLeft":
                 if (document.querySelector('.timestampSelector').classList.contains('active')) break;
-                playerRef.current.currentTime(currTime - (playerRef.current.duration() / 50))
+                player.seek(currTime - (player.duration / 50))
                 break;
 
             case "ArrowRight":
                 if (document.querySelector('.timestampSelector').classList.contains('active')) break;
-                playerRef.current.currentTime(currTime + (playerRef.current.duration() / 50))
+                player.seek(currTime + (player.duration / 50))
                 break;
 
             default:
@@ -101,68 +93,40 @@ const VideoPlayer = ({
         }
     }
 
-    const setSubtitles = e => {
-        e.preventDefault()
-        if (playerRef.current.textTracks()[0].mode === 'hidden' || playerRef.current.textTracks()[0].mode === 'disabled') {
-            setCaptionsEnabled(true)
-            playerRef.current.textTracks()[0].mode = 'showing'
-        } else {
-            setCaptionsEnabled(false)
-            playerRef.current.textTracks()[0].mode = 'hidden'
-        }
+    const setSubtitles = () => {
+        document.querySelector('.media-captions-button').click()
     }
-
+    
+    // Init everything
     useEffect(() => {
-        if (!playerRef.current) {
-            if (playerEl == null) return
-            const player = playerRef.current = videojs(playerEl, {})
-            player.ready(() => {
-                player.play()
+        if (!player.target) return;
+        if (!partyModeActive) player.play()
+        const video = document.querySelector('video');
 
-                player.on('pause', () => {
-                    if (player.seeking()) return
-                    setthumbnailsActive(false)
-                    setShowOverlay(1)
-                    if (partyListeners) {
-                        partyListeners.pause()
-                    }
-                })
+        video.addEventListener('pause', () => {
+            if (video.seeking) return
+            setthumbnailsActive(false)
+            setShowOverlay(1)
+            if (partyListeners) {
+                partyListeners.pause()
+            }
+        })
 
-                player.on('play', () => {
-                    // EXTREMELY hacky way to detect if this is the "first play" or not
-                    // We want to bind the overlay to the play state in every case except for autoplaying at the beginning
-                    // If "vjs-has-started" is the most recent class in the video's class list, this is the first time it started playing,
-                    // so don't hide the overlay
-                    const playerClassList = [...document.querySelector('#video').classList]
-                    if (playerClassList.slice(-1)[0] !== 'vjs-has-started') {
-                        setShowOverlay(0)
-                    }
-                    if (partyListeners) {
-                        partyListeners.play()
-                    }
-                })
+        video.addEventListener('play', () => {
+            if (document.querySelector('video').classList.contains('hasInitiatedPlay')) {
+                setShowOverlay(0)
+            }
+            if (partyListeners) {
+                partyListeners.play()
+            }
+        })
 
-                player.on('seeked', () => {
-                    if (partyListeners) {
-                        partyListeners.seek(player.currentTime())
-                    }
-                })
-
-                const trackEl = player.addRemoteTextTrack({ src: `/api/subtitles?id=${fileId}` }, false)
-                // VideoJS is full of fun surprises :) Why doesn't the captions button work right on mobile?
-                // No one knows! Let's duplicate it to remove all event listeners and bind our own function to it, I guess!
-                trackEl.addEventListener('load', () => {
-                    if (player.textTracks()[0]?.cues_?.length) {
-                        setCaptionsAvailable(true)
-                    }
-                    const old_elem = document.querySelector('button.vjs-subs-caps-button')
-                    const new_elem = old_elem.cloneNode(true)
-                    old_elem.parentNode.replaceChild(new_elem, old_elem)
-                    document.querySelector('button.vjs-subs-caps-button').addEventListener('click', setSubtitles)
-                })
-            })
-        }
-    }, [playerEl])
+        video.addEventListener('seeked', () => {
+            if (partyListeners) {
+                partyListeners.seek(player.currentTime)
+            }
+        })
+    }, [player.target])
 
     // Set focus to play button when the overlay appears
     useEffect(() => {
@@ -187,10 +151,6 @@ const VideoPlayer = ({
         }
         getNextEpisode()
 
-        const timeout = setTimeout(() => {
-            addToWatchLog(session.data.user.id, fileId)
-        }, 3e4);
-
         // Add a duplicate to the history so we can close the window when going back in the browser
         // without also going back a page
         window.history.pushState(null, "", window.location.href)
@@ -202,10 +162,11 @@ const VideoPlayer = ({
         SpatialNavigation.disable('add')
         document.body.classList.add('videoPlaying')
 
+        const timeout = setTimeout(() => {
+            addToWatchLog(session.data.user.id, fileId)
+        }, 3e4);
+
         return () => {
-            if (playerRef?.current) {
-                playerRef.current.dispose()
-            }
             document.removeEventListener('keydown', keyDownHandler)
             window.removeEventListener('popstate', messageFunctions.popMessage)
             SpatialNavigation.enable('add')
@@ -214,21 +175,22 @@ const VideoPlayer = ({
         }
     }, [])
 
+    // party control via ws
     useEffect(() => {
         switch (lastAction?.action) {
             case "play":
-                playerRef.current.play()
+                player.play()
                 setShowOverlay(false)
                 break;
             case "pause":
-                playerRef.current.pause()
+                player.pause()
                 break;
             case "seek":
                 if (lastAction.args?.seekTime) {
-                    playerRef.current.currentTime(lastAction.args.seekTime)
+                    player.seek(lastAction.args.seekTime)
                 } else {
-                    if (!playerRef.current.paused()) partyListeners.play()
-                    partyListeners.seek(playerRef.current.currentTime())
+                    if (!player.paused) partyListeners.play()
+                    partyListeners.seek(player.currentTime)
                 }
 
             default:
@@ -241,54 +203,67 @@ const VideoPlayer = ({
             ${styles.VideoPlayer} 
             ${partyModeActive ? 'partyModeActive' : ''}
             ${showOverlay ? 'showingOverlay' : ''}
-            ${captionsEnabled ? 'captions' : ''}
-            ${captionsAvailable ? 'captionsAvailable' : ''}
             ${thumbnailsActive ? 'thumbnailsActive' : ''}
             videoPlayer
         `}
-        onMouseMove={() => document.querySelector('.vjs-control-bar').classList.remove('tv-control')}
+        onMouseMove={() => document.querySelector('.video-controls').classList.remove('tv-control')}
     >
-        <div data-vjs-player style={{ width: chatOpen ? 'calc(100vw - 270px)' : '100vw' }}>
+        <div 
+            style={{ 
+                width: chatOpen ? 'calc(100vw - 270px)' : '100vw',
+                height: '100vh'
+            }}
+        >
             <NextVideoTimer
-                player={playerRef}
+                player={player}
                 nextEpisode={nextEpisode}
-            />
-
-            <Overlay
-                player={playerRef}
-                show={showOverlay}
-                metadata={metadata}
-                fileId={fileId}
-                name={name}
-                partyModeActive={partyModeActive}
-                mimetype={mimetype}
-                setShowOverlay={setShowOverlay}
             />
 
             <TimestampSelector
                 mimetype={mimetype}
                 fileId={fileId}
-                duration={playerRef?.current?.duration()}
-                playerRef={playerRef}
+                duration={player.duration}
+                playerRef={player}
                 active={thumbnailsActive}
             />
 
-            <video
-                className='video-js'
-                preload="auto"
-                id='video'
-                controls
-                autoPlay={partyModeActive ? false : true}
-                ref={onVideo}
-                crossOrigin="anonymous"
-            >
-                <source
-                    src={`/api/video/${fileId}?mime=${mimetype}` + (roomId ? `&room=${roomId}` : "")}
-                    // Even though we could set the correct mimetype, it doesn't work?
-                    // It only works if we just claim everything is mp4? Um, OKAAAYYY (Tim Robinson voice)
-                    type='video/mp4'
+            <VideoSkin className="app-video-player">
+                <Overlay
+                    player={player}
+                    show={showOverlay}
+                    metadata={metadata}
+                    fileId={fileId}
+                    name={name}
+                    partyModeActive={partyModeActive}
+                    mimetype={mimetype}
+                    setShowOverlay={setShowOverlay}
                 />
-            </video>
+
+                <Video
+                    className='video-js'
+                    preload="auto"
+                    id='video'
+                    autoPlay={partyModeActive ? false : true}
+                    crossOrigin="anonymous"
+                >
+                    <track default kind="captions" src={`/api/subtitles?id=${fileId}`} srcLang="en" />
+                    <source
+                        src={`/api/video/${fileId}?mime=${mimetype}` + (roomId ? `&room=${roomId}` : "")}
+                        // Even though we could set the correct mimetype, it doesn't work?
+                        // It only works if we just claim everything is mp4? Um, OKAAAYYY (Tim Robinson voice)
+                        type='video/mp4'
+                    />
+
+                    // The new, fucking terrible, vibecoded Video.js doesn't provide any way to deregister key listeners
+                    // unless you want to essentially build your own player from scratch. So I just override all of the defaults
+                    // with an action that does nothing and it works great! Fuck you Video.js and your dumbass pathetic loser
+                    // developers. Do you need the bobot to fuck your wife?
+                    <Hotkey keys="ArrowUp" action="speedUp" value={0} />
+                    <Hotkey keys="ArrowDown" action="speedUp" value={0} />
+                    <Hotkey keys="ArrowRight" action="speedUp" value={0} />
+                    <Hotkey keys="ArrowLeft" action="speedUp" value={0} />
+                </Video>
+            </VideoSkin>
         </div>
     </div>
 }

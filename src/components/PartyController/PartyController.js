@@ -3,10 +3,10 @@
 import io from 'socket.io-client';
 import { useEffect, useState, useRef, useContext } from "react"
 import MessageContext from '@/lib/contexts/MessageContext'
-import VideoPlayer from "../VideoPlayer/VideoPlayer"
 import Chat from './Chat/Chat';
 
 import styles from './PartyController.module.scss'
+import PlayerWrapper from '../VideoPlayer/PlayerWrapper';
 
 const PartyController = ({ room, file }) => {
     const messageFunctions = useContext(MessageContext)
@@ -92,7 +92,7 @@ const PartyController = ({ room, file }) => {
     }, [])
 
     return <div className={styles.PartyController}>
-        <VideoPlayer
+        <PlayerWrapper
             fileId={file.id}
             mimetype={file.mimetype}
             metadata={JSON.parse(file.metadata)}

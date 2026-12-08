@@ -14,12 +14,13 @@
     "@prisma/adapter-better-sqlite3": "^7.1.0",
     "@prisma/client": "^7.8.0",
     "@splidejs/react-splide": "^0.7.12",
-    "adm-zip": "^0.5.16",
+    "@videojs/react": "^10.8.0",
+    "adm-zip": "^0.6.1",
     "bcrypt": "^6.0.0",
     "dotenv": "^16.4.7",
     "file-type": "^22.0.1",
     "fs-extra": "^11.3.0",
-    "glob": "^11.0.1",
+    "glob": "^15.0.2",
     "jsdom": "^26.0.0",
     "next": "^16.2.6",
     "next-auth": "^4.24.11",
@@ -29,8 +30,7 @@
     "sass": "^1.85.1",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
-    "sqlite3": "^6.0.1",
-    "video.js": "^8.21.0"
+    "sqlite3": "^6.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

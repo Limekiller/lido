@@ -66,7 +66,7 @@ const ContextMenuContainer = ({ children }) => {
         initSpatialNav()
 
         document.addEventListener('contextmenu', event => event.preventDefault())
-        document.addEventListener("click", handleClickOutside, false)
+        // document.addEventListener("click", handleClickOutside, false)
         return () => {
             document.removeEventListener("click", handleClickOutside, false)
         }
