@@ -37,15 +37,18 @@ const VideoPlayer = ({
     const [nextEpisode, setNextEpisode] = useState(null)
     const [thumbnailsActive, setthumbnailsActive] = useState(false)
 
-    const keyDownHandler = e => {
-        if (document.querySelector('.videoPlayer').classList.contains('showingOverlay') && e.code !== 'Space') return
-        if (document.activeElement.tagName === 'INPUT') return
-
+    const reportUserActivity = () => {
         // In VideoJS 10, the equivalent to "reportUserActivity" returns a callback
         // that then has to be called in order to hide the controls. Come ON dude!
         const comeOn = player.requestControlsLock()
         comeOn()
+    }
 
+    const keyDownHandler = e => {
+        if (document.querySelector('.videoPlayer').classList.contains('showingOverlay') && e.code !== 'Space') return
+        if (document.activeElement.tagName === 'INPUT') return
+
+        reportUserActivity()
         document.querySelector('.video-controls').classList.add('tv-control')
         const currTime = player.currentTime
 
@@ -97,7 +100,7 @@ const VideoPlayer = ({
         document.querySelector('.media-captions-button').click()
     }
     
-    // Init everything
+    // Init player
     useEffect(() => {
         if (!player.target) return;
         if (!partyModeActive) player.play()
@@ -126,6 +129,8 @@ const VideoPlayer = ({
                 partyListeners.seek(player.currentTime)
             }
         })
+
+        video.addEventListener('touchend', reportUserActivity)
     }, [player.target])
 
     // Set focus to play button when the overlay appears
@@ -133,6 +138,7 @@ const VideoPlayer = ({
         if (showOverlay) document.querySelector(`#playVideo`)?.focus()
     }, [showOverlay])
 
+    // Init component
     useEffect(() => {
         const getNextEpisode = async () => {
             let download = await fetch(`/api/file/${fileId}/download`)
