@@ -17,6 +17,13 @@ export const verifyAdmin = handler => {
     }
 }
 
+export const verifyAdminAction = async () => {
+    const session = await getSession()
+    if (!session || !session.user.admin) {
+        throw new Error("User is not authorized")
+    }
+}
+
 export const verifySession = handler => {
     return async (req, context) => {
         const secret = process.env.NEXTAUTH_SECRET

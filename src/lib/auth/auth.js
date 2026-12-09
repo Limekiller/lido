@@ -63,8 +63,8 @@ const authOptions = {
             }
             if (user) {
                 token.id = user.id
-                token.admin = user.admin
                 token.image = user.image
+                token.admin = user.originalSignIn ? user.admin : false
                 token.originalSignIn = user.originalSignIn || false
             }
             return token;

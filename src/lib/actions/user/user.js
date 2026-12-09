@@ -4,8 +4,11 @@ import bcrypt from 'bcrypt'
 import fs from 'fs-extra'
 import { prisma } from "@/lib/prisma"
 import { refresh } from 'next/cache'
+import { verifyAdminAction } from '@/lib/auth/lib'
 
 export const create = async (name, email, admin, password) => {
+    await verifyAdminAction();
+
     const salt = bcrypt.genSaltSync(10)
     const hashedPw = await bcrypt.hash(password, salt)
 
@@ -26,6 +29,8 @@ export const create = async (name, email, admin, password) => {
 }
 
 export const update = async (id, data) => {
+    await verifyAdminAction();
+
     let dataToUpdate = {
         name: data.name,
         email: data.email
@@ -69,6 +74,8 @@ export const update = async (id, data) => {
 }
 
 export const delete_ = async id => {
+    await verifyAdminAction();
+
     const deleteUser = await prisma.user.delete({
         where: {
             id: id
