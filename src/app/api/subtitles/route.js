@@ -66,7 +66,6 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
         }
     })
     movieResults = await movieResults.json()
-    console.log(movieResults)
     if (movieResults.data.length === 0) {
         return false
     }

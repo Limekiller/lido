@@ -17,6 +17,7 @@
         width: 100%;
         background: linear-gradient(to right, orange, gold);
         animation: toast 5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        text-shadow: 0px 0px 5px rgba(0, 0, 0, 0.329);
 
         &.alert {
             background: linear-gradient(to right, rgb(102, 27, 27), rgb(128, 43, 43));
@@ -29,5 +30,5 @@
     10% {transform: translateX(0rem)}
     80% {transform: translateX(0rem);}
     90% {transform: translateX(15rem); padding: 1rem; margin-top: 0rem}
-    100% {padding: 0; transform: translateX(15rem); margin-top: -3.75rem;}
+    100% {padding: 0; transform: translateX(15rem); margin-top: -2.33rem;}
 }

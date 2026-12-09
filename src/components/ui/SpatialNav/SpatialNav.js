@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react";
+import { useEffect } from "react"
 
 const SpatialNav = () => {
 
@@ -12,36 +12,64 @@ const SpatialNav = () => {
      * Helper function to initialize all the spatial nav stuff
      */
     const initSpatialNav = async () => {
-        let keyboard = false;
+        let keyboard
 
         while (!document.querySelector('script[src="/js/spatialnav.js"]') || typeof SpatialNavigation == "undefined") { 
-            await new Promise(resolve => setTimeout(resolve, 500)); 
+            await new Promise(resolve => setTimeout(resolve, 500)) 
         }
 
-        SpatialNavigation.init();
-        SpatialNavigation.add('body', {selector: 'body'})
-        SpatialNavigation.disable('body')
+        SpatialNavigation.uninit()
+        SpatialNavigation.init()
+
+        // Create a separate section for every splide track on the page
+        document.querySelectorAll('.splide').forEach(elem => {
+            SpatialNavigation.add(elem.id, {selector: `#${elem.id} a`, leaveFor: {right: ""}})
+        })
+
+        // Create a separate section for the account chooser
+        SpatialNavigation.add(
+            'selector', {
+                selector: `.switcher button, #profile`,
+                leaveFor: {
+                    left: '',
+                    down: ''
+                }
+            }
+        )
+        SpatialNavigation.disable('selector')
+
+        // Create a separate (default) section for the sidebar
+        SpatialNavigation.add(
+            'navbar', {
+                selector: `.topOptions a, #profile`, 
+                defaultElement: '#movies',
+                leaveFor: {
+                    left: '',
+                    down: ''
+                }
+            }
+        )
+        SpatialNavigation.makeFocusable('navbar')
+        SpatialNavigation.focus(document.querySelector('#movies'))
+
+        SpatialNavigation.add('add', {selector: `#add`})
+
+        // Create a catch-all section for everything else
         SpatialNavigation.add(
             'mainNav', {
             selector: `
                 .login a,
                 .login button,
                 .login input,
-                .sidebar a, 
-                .sidebar button,
                 #search,
                 .pageContainer a, 
                 .pageContainer input, 
                 .pageContainer button, 
                 .folderContainer, 
                 .file
-          `,
-            defaultElement: '#movies'
-        }
-        );
-        SpatialNavigation.makeFocusable('mainNav');
-
-        SpatialNavigation.focus(document.querySelector('#movies'));
+          `
+        })
+        SpatialNavigation.makeFocusable('mainNav')
 
         document.addEventListener('focus', () => {
             if (document.activeElement.id === 'search') {
@@ -52,7 +80,7 @@ const SpatialNav = () => {
                 const position = document.activeElement.getBoundingClientRect()
                 window.scrollTo({ left: position.left, top: position.top + window.scrollY - (window.innerHeight / 1.5), behavior: 'smooth' })
             }
-        }, true);
+        }, true)
 
         document.addEventListener('keydown', () => {
             keyboard = true;

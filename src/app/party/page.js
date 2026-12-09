@@ -12,6 +12,7 @@ import Navbar from "@/components/ui/Navbar/Navbar"
 const party = async ({ params, searchParams }) => {
     searchParams = await searchParams
     const session = await getSession()
+    const users = await prisma.user.findMany();
 
     let room
     if (!searchParams.room) {
@@ -42,7 +43,7 @@ const party = async ({ params, searchParams }) => {
 
     return <Providers session={session}>
         <MessageContainer>
-            {session ? <Navbar hidden={true} /> : ''}
+            {session ? <Navbar hidden={true} users={users} /> : ''}
             <div>
                 <PartyController 
                     room={room}

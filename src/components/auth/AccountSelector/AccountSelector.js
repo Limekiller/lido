@@ -83,7 +83,7 @@ const AccountSelector = ({ accounts }) => {
                 <button 
                     type="button"
                     id='loginSbmt'
-                    onClick={() => signIn("credentials", {username: activeAccount.name, password: password})}
+                    onClick={() => signIn("login", {username: activeAccount.name, password: password})}
                 >
                     Sign in
                 </button>

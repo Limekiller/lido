@@ -1,6 +1,6 @@
 "use client"
 
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
 import MessageContext from '@/lib/contexts/MessageContext'
 
@@ -99,18 +99,14 @@ const Overlay = ({
                             href={`/api/video/${fileId}?mime=${mimetype}&download=true`}
                             title="Download"
                         >
-                            <button className={`unstyled`}>
-                                <span className="material-icons">download</span>
-                            </button>
+                            <span className="material-icons">download</span>
                         </a>
                         <Link 
                             href={`/party/?fileId=${fileId}&mime=${mimetype}`}
                             title="Start a watchparty"
                             className={`unstyled ${styles.option}`}
                         >
-                            <button className={`unstyled `}>
-                                    <span className="material-icons">celebration</span>
-                            </button>
+                            <span className="material-icons">celebration</span>
                         </Link>
                     </div></>
                 : "" }

@@ -32,6 +32,7 @@ const VideoPlayer = ({
     const session = useSession()
     const messageFunctions = useContext(MessageContext)
     const toastFunctions = useContext(ToastContext)
+    const subtitlesEnabled = useRef(false)
 
     const [showOverlay, setShowOverlay] = useState(true)
     const [nextEpisode, setNextEpisode] = useState(null)
@@ -75,9 +76,9 @@ const VideoPlayer = ({
                     setthumbnailsActive(false)
                 } else {
                     toastFunctions.createToast({
-                        message: "Subtitles toggled"
+                        message: `Subtitles ${subtitlesEnabled.current ? 'disabled' : 'enabled'}`
                     })
-                    setSubtitles(e)
+                    setSubtitles()
                 }
                 break;
 
@@ -97,6 +98,7 @@ const VideoPlayer = ({
     }
 
     const setSubtitles = () => {
+        subtitlesEnabled.current = !subtitlesEnabled.current
         document.querySelector('.media-captions-button').click()
     }
     
@@ -252,7 +254,7 @@ const VideoPlayer = ({
                     autoPlay={partyModeActive ? false : true}
                     crossOrigin="anonymous"
                 >
-                    <track default kind="captions" src={`/api/subtitles?id=${fileId}`} srcLang="en" />
+                    <track kind="captions" src={`/api/subtitles?id=${fileId}`} srcLang="en" />
                     <source
                         src={`/api/video/${fileId}?mime=${mimetype}` + (roomId ? `&room=${roomId}` : "")}
                         // Even though we could set the correct mimetype, it doesn't work?

@@ -52,11 +52,15 @@ const ContextMenuContainer = ({ children }) => {
         SpatialNavigation.enable('contextMenu')
         if (!document.body.classList.contains('hasMessages')) {
             SpatialNavigation.enable('mainNav')
+            SpatialNavigation.enable('switcher')
+            SpatialNavigation.enable('navbar')
         }
         if (isDisplaying) {
             setLastActiveElem(document.activeElement)
             document.querySelector('#contextMenu button').focus()
             SpatialNavigation.disable('mainNav')
+            SpatialNavigation.disable('switcher')
+            SpatialNavigation.disable('navbar')
         } else {
             lastActiveElem?.focus()
         }
@@ -66,7 +70,7 @@ const ContextMenuContainer = ({ children }) => {
         initSpatialNav()
 
         document.addEventListener('contextmenu', event => event.preventDefault())
-        // document.addEventListener("click", handleClickOutside, false)
+        document.addEventListener("click", handleClickOutside, false)
         return () => {
             document.removeEventListener("click", handleClickOutside, false)
         }

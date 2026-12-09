@@ -14,10 +14,12 @@ const MessageContainer = ({ children }) => {
         SpatialNavigation.disable('contextMenu')
         SpatialNavigation.add(`message-${id}`, {
             selector: `
-                #message-${id} button:not(.media-button),
-                #message-${id} input
+                #message-${id} button:not(.media-button):not(.thumbnail),
+                #message-${id} input,
+                #message-${id} a
             `,
-            defaultElement: `#message-${id} button`
+            defaultElement: `#message-${id} button`,
+            restrict: 'self-only'
         })
         setMessages([...messages, { ...data, id: id }])
     }
@@ -44,9 +46,13 @@ const MessageContainer = ({ children }) => {
              await new Promise(resolve => setTimeout(resolve, 100));
         }
         SpatialNavigation.enable('mainNav')
+        SpatialNavigation.enable('switcher')
+        SpatialNavigation.enable('navbar')
 
         if (messages.length > 0) {
             SpatialNavigation.disable('mainNav')
+            SpatialNavigation.disable('switcher')
+            SpatialNavigation.disable('navbar')
             messages.forEach((message, index) => {
                 if (index == (messages.length - 1)) {
                     SpatialNavigation.init();

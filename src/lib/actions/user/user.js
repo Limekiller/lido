@@ -81,4 +81,3 @@ export const delete_ = async id => {
         data: deleteUser
     }
 }
-

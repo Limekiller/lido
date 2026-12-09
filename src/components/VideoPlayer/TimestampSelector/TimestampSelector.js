@@ -7,6 +7,7 @@ import '@splidejs/react-splide/css';
 import { Splide, SplideSlide } from '@splidejs/react-splide';
 
 import styles from './TimestampSelector.module.scss'
+import Spinner from '@/components/ui/Spinner/Spinner';
 
 const TimestampSelector = ({
     mimetype,
@@ -41,6 +42,7 @@ const TimestampSelector = ({
     }, [slider])
 
     useEffect(() => {
+        SpatialNavigation.disable('timestamps')
         if (thumbnails.length === 0 && duration) {
             const getThumbnails = async () => {
                 const numIters = Math.ceil(numberOfThumbnails / 3)
@@ -57,10 +59,19 @@ const TimestampSelector = ({
         }
 
         if (!active) return
+        
+        SpatialNavigation.enable('timestamps')
         const currIndex = Math.floor(playerRef.currentTime / (duration / numberOfThumbnails))
         slider.current.splide.go(currIndex - 3)
         setTimeout(() => document.querySelector(`#thumbnail-${currIndex}`).focus(), 200)
     }, [active])
+
+    useEffect(() => {
+        try {
+            SpatialNavigation.add('timestamps', {selector: ".thumbnail"})
+            SpatialNavigation.disable('timestamps')
+        } catch {}
+    }, [])
     
     return <Splide
         ref={slider}
@@ -84,11 +95,14 @@ const TimestampSelector = ({
             const timestamp = clientLibFunctions.getTimestampFromDuration(rawTimestamp)
             return <SplideSlide key={i}>
                 <button
-                    className={`${styles.thumbnail} unstyled`}
+                    className={`${styles.thumbnail} unstyled thumbnail`}
                     id={`thumbnail-${i}`}
                     onClick={() => playerRef.seek(rawTimestamp)}
                 >
-                    <img src={thumbnails[i] ? `data:image/jpeg;base64,${thumbnails[i]}` : 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Loading_icon.gif?20151024034921' } />
+                    {thumbnails[i] ? 
+                        <img src={`data:image/jpeg;base64,${thumbnails[i]}`} />
+                    : <div className={styles.spinner}><Spinner /></div>}
+
                     {timestamp}
                 </button>
             </SplideSlide>

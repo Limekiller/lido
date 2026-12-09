@@ -1,23 +1,26 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import ToastContext from "@/lib/contexts/ToastContext"
 
 import styles from './ToastContainer.module.scss'
 
 const ToastContainer = ({ children }) => {
     const [toasts, setToasts] = useState([])
+    const toastRef = useRef([])
 
     const createToast = data => {
         const time = data.time || 5000
         const id = Date.now()
-        setToasts([...toasts, { ...data, id: id }])
+        toastRef.current = [...toastRef.current, { ...data, id: id }]
+        setToasts(toastRef.current)
 
         setTimeout(() => {
-            setToasts(currentToasts => currentToasts.filter(toast => toast.id !== id))
+            toastRef.current = toastRef.current.filter(toast => toast.id !== id)
+            setToasts(toastRef.current)
         }, time)
     }
-
+    
     return <ToastContext
         value={{
             createToast: createToast

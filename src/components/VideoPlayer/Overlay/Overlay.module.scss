@@ -98,8 +98,10 @@
                     font-size: 0;
                     padding: 0.66rem 0.66rem;
 
-                    &:hover {
+                    &:hover, &:focus {
                         transform: scale(0.9);
+                        background: var(--fg-color-dark);
+                        outline: none;
                     }
 
                     button {

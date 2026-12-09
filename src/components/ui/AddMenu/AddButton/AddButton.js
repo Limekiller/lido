@@ -71,6 +71,7 @@ const AddButton = () => {
     }
 
     return <button
+        id='add'
         className={`
             addButton
             ${styles.AddButton} 

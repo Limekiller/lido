@@ -9,6 +9,7 @@ const authOptions = {
     },
     providers: [
         CredentialsProvider({
+            id: "login",
             credentials: {
                 username: { label: "Username", type: "text" },
                 password: { label: "Password", type: "password" }
@@ -24,6 +25,7 @@ const authOptions = {
                     })
                     validPw = await bcrypt.compare(credentials.password, user.password)
                 }
+                user.originalSignIn = true
 
                 if (user && validPw) {
                     return user
@@ -31,8 +33,27 @@ const authOptions = {
                     return null
                 }
             },
+        }),
+        CredentialsProvider({
+            id: "account-switch",
+            credentials: {
+                id: { label: "id", type: "text" }
+            },
+            async authorize(credentials, req) {
+                let user
+                user = await prisma.user.findUnique({
+                    where: { id: credentials.id }
+                })
+
+                if (user) {
+                    return user
+                } else {
+                    return null
+                }
+            },
         })
     ],
+
     callbacks: {
         async jwt({ token, user, trigger, session }) {
             if (trigger === "update") {
@@ -44,6 +65,7 @@ const authOptions = {
                 token.id = user.id
                 token.admin = user.admin
                 token.image = user.image
+                token.originalSignIn = user.originalSignIn || false
             }
             return token;
         },
@@ -53,6 +75,7 @@ const authOptions = {
             session.user.email = token.email
             session.user.admin = token.admin
             session.user.image = token.image
+            session.user.originalSignIn = token.originalSignIn
             return session
         }
     }
