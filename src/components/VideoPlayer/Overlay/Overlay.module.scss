@@ -22,6 +22,7 @@
         object-fit: cover;
         filter: blur(1.5rem) brightness(0.5);
         mask-image: linear-gradient(to left, rgba(0, 0, 0, 0) 25%, black 65%);
+        background-color: #1a1a2be0;
     }
 
     .details {
