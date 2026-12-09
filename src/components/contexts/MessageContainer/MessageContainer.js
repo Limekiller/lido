@@ -45,17 +45,12 @@ const MessageContainer = ({ children }) => {
         while (typeof SpatialNavigation === 'undefined') {
              await new Promise(resolve => setTimeout(resolve, 100));
         }
-        SpatialNavigation.enable('mainNav')
-        SpatialNavigation.enable('switcher')
-        SpatialNavigation.enable('navbar')
+        SpatialNavigation.enableAll()
 
         if (messages.length > 0) {
-            SpatialNavigation.disable('mainNav')
-            SpatialNavigation.disable('switcher')
-            SpatialNavigation.disable('navbar')
+            SpatialNavigation.disableAll(true)
             messages.forEach((message, index) => {
                 if (index == (messages.length - 1)) {
-                    SpatialNavigation.init();
                     SpatialNavigation.enable(`message-${message.id}`);
                     SpatialNavigation.makeFocusable(`message-${message.id}`);
                     SpatialNavigation.focus(document.querySelector(`#message${message.id} button`));

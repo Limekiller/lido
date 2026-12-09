@@ -51,16 +51,12 @@ const ContextMenuContainer = ({ children }) => {
 
         SpatialNavigation.enable('contextMenu')
         if (!document.body.classList.contains('hasMessages')) {
-            SpatialNavigation.enable('mainNav')
-            SpatialNavigation.enable('switcher')
-            SpatialNavigation.enable('navbar')
+            SpatialNavigation.enableAll()
         }
         if (isDisplaying) {
             setLastActiveElem(document.activeElement)
             document.querySelector('#contextMenu button').focus()
-            SpatialNavigation.disable('mainNav')
-            SpatialNavigation.disable('switcher')
-            SpatialNavigation.disable('navbar')
+            SpatialNavigation.disableAll()
         } else {
             lastActiveElem?.focus()
         }

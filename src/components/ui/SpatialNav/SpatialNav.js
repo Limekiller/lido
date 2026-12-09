@@ -2,11 +2,74 @@
 
 import { useEffect } from "react"
 
+const sections = {
+    'selector': {
+        selector: `.switcher button, #profile`,
+        leaveFor: {
+            left: '',
+            down: '',
+            right: '@topbar',
+            up: '@navbar'
+        },
+        disabled: true
+    },
+    'navbar': {
+        selector: `.topOptions a, #profile`, 
+        defaultElement: '#home',
+        leaveFor: {
+            left: '',
+            down: ''
+        },
+        enterTo: 'default-element'
+    },
+    'topbar': {
+        selector: `#search, .breadcrumb, #viewchanger`, 
+        leaveFor: {
+            right: '',
+            down: '@mainNav'
+        },
+        defaultElement: '#search'
+    },
+    'add': {selector: `#add`, leaveFor: {right: "", down: ""}},
+    'mainNav': {
+        selector: `
+            .login a,
+            .login button,
+            .login input,
+            .pageContainer div a:not(.breadcrumb), 
+            .pageContainer button:not(#viewchanger):not(#add), 
+            .pageContainer input, 
+            .folderContainer, 
+            .file
+        `,
+        leaveFor: {
+            down: "",
+            right: "@add"
+        }
+    }
+}
+
 const SpatialNav = () => {
 
     useEffect(() => {
         initSpatialNav()
+
+        SpatialNavigation.disableAll = disableAll
+        SpatialNavigation.enableAll = enableAll
     }, [])
+
+    const disableAll = (forMessage = false) => {
+        for (const [name, config] of Object.entries(sections)) {
+            if (name === 'add' && forMessage) continue
+            SpatialNavigation.disable(name)
+        }
+    }
+
+    const enableAll = () => {
+        for (const [name, config] of Object.entries(sections)) {
+            SpatialNavigation.enable(name)
+        }
+    }
 
     /**
      * Helper function to initialize all the spatial nav stuff
@@ -21,73 +84,18 @@ const SpatialNav = () => {
         SpatialNavigation.uninit()
         SpatialNavigation.init()
 
+        // Add all sections
+        for (const [name, config] of Object.entries(sections)) {
+            SpatialNavigation.add(name, config)
+        }
+
         // Create a separate section for every splide track on the page
         document.querySelectorAll('.splide').forEach(elem => {
-            SpatialNavigation.add(elem.id, {selector: `#${elem.id} a`, leaveFor: {right: ""}})
+            SpatialNavigation.add(elem.id, {selector: `#${elem.id} a`, leaveFor: {right: ""}, straightOnly: true})
         })
 
-        // Create a separate section for the account chooser
-        SpatialNavigation.add(
-            'selector', {
-                selector: `.switcher button, #profile`,
-                leaveFor: {
-                    left: '',
-                    down: '',
-                    right: '@topbar',
-                    up: '@navbar'
-                }
-            }
-        )
-        SpatialNavigation.disable('selector')
-
-        // Create a separate (default) section for the sidebar
-        SpatialNavigation.add(
-            'navbar', {
-                selector: `.topOptions a, #profile`, 
-                defaultElement: '#home',
-                leaveFor: {
-                    left: '',
-                    down: ''
-                },
-                enterTo: 'default-element'
-            }
-        )
-        SpatialNavigation.makeFocusable('navbar')
-        SpatialNavigation.focus(document.querySelector('#home'))
-
-        // Create a separate section for the top bar
-        SpatialNavigation.add(
-            'topbar', {
-                selector: `#search, .breadcrumb, #viewchanger`, 
-                leaveFor: {
-                    right: '',
-                    down: '@mainNav'
-                },
-                defaultElement: '#search'
-            }
-        )
-
-        SpatialNavigation.add('add', {selector: `#add`, leaveFor: {right: "", down: ""}})
-
-        // Create a catch-all section for everything else
-        SpatialNavigation.add(
-            'mainNav', {
-            selector: `
-                .login a,
-                .login button,
-                .login input,
-                .pageContainer div a:not(.breadcrumb), 
-                .pageContainer button:not(#viewchanger):not(#add), 
-                .pageContainer input, 
-                .folderContainer, 
-                .file
-            `,
-            leaveFor: {
-                down: "",
-                right: "@add"
-            }
-        })
         SpatialNavigation.makeFocusable('mainNav')
+        SpatialNavigation.focus(document.querySelector('#home'))
 
         document.addEventListener('focus', () => {
             if (document.activeElement.id === 'search') {
