@@ -6,7 +6,7 @@ export const getTimestampFromDuration = duration => {
 }
 
 export const getSeasonEpisodeFromTitle = title => {
-    const name = title.split(/s[0-9]{2}e[0-9]{2}/i)[0]
+    const name = title.split(/s[0-9]{2}\s?e[0-9]{2}/i)[0]
 
     const episodeString = title.split(name)[1].slice(0, 6).toLowerCase()
     if (episodeString) {
