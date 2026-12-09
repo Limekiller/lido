@@ -3,16 +3,6 @@
 import { useEffect } from "react"
 
 const sections = {
-    'selector': {
-        selector: `.switcher button, #profile`,
-        leaveFor: {
-            left: '',
-            down: '',
-            right: '@topbar',
-            up: '@navbar'
-        },
-        disabled: true
-    },
     'navbar': {
         selector: `.topOptions a, #profile`, 
         defaultElement: '#home',
@@ -21,6 +11,16 @@ const sections = {
             down: ''
         },
         enterTo: 'default-element'
+    },
+    'selector': {
+        selector: `.switcher button, #profile`,
+        leaveFor: {
+            left: '#profile',
+            down: '',
+            right: '@topbar',
+            up: '@navbar'
+        },
+        disabled: true
     },
     'topbar': {
         selector: `#search, .breadcrumb, #viewchanger`, 
