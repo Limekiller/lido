@@ -10,8 +10,9 @@ const AccountSwitcher = ({ users }) => {
     const [active, setActive] = useState(false)
 
     useEffect(() => {
+        if (typeof SpatialNavigation === 'undefined') return;
+
         if (active) {
-            // SpatialNavigation.setDefaultSection('switchNav')
             SpatialNavigation.enable('selector')
         } else {
             SpatialNavigation.disable('selector')
