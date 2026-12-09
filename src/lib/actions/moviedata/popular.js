@@ -1,6 +1,10 @@
 "use server"
 
+import { verifySessionAction } from "@/lib/auth/lib";
+
 export const getPopularMovies = async () => {
+    await verifySessionAction();
+
     let result = await fetch('https://api.themoviedb.org/3/trending/movie/week', {
         headers: {
             "Authorization": `Bearer ${process.env.TMDB_API_KEY}`
@@ -23,6 +27,8 @@ export const getPopularMovies = async () => {
 }
 
 export const getPopularShows = async () => {
+    await verifySessionAction();
+    
     let result = await fetch('https://api.themoviedb.org/3/trending/tv/week', {
         headers: {
             "Authorization": `Bearer ${process.env.TMDB_API_KEY}`

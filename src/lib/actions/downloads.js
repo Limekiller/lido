@@ -7,6 +7,7 @@ import { refresh } from 'next/cache'
 import fs from 'fs-extra'
 
 import libFunctions from '@/lib/lib'
+import { verifySessionAction } from '../auth/lib'
 
 const client = new Transmission({
     baseUrl: 'http://localhost:9091/',
@@ -14,6 +15,8 @@ const client = new Transmission({
 })
 
 export const get = async () => {
+    await verifySessionAction();
+
     let downloads = await prisma.download.findMany({
         include: {
             File: true,
@@ -52,6 +55,7 @@ export const get = async () => {
 }
 
 export const create = async (name, category, magnet) => {
+    await verifySessionAction();
     const session = await getSession()
 
     const newDownload = await prisma.download.create({
@@ -98,6 +102,8 @@ export const create = async (name, category, magnet) => {
 }
 
 export const details = async id => {
+    await verifySessionAction();
+
     const download = await prisma.download.findUnique({
         where: {
             id: id
@@ -115,6 +121,8 @@ export const details = async id => {
 }
 
 export const update = async (id, data) => {
+    await verifySessionAction();
+
     let download = await prisma.download.update({
         where: {
             id: id
@@ -143,6 +151,8 @@ export const update = async (id, data) => {
 
 
 export const delete_ = async id => {
+    await verifySessionAction();
+
     // Delete all files related to this download
     // The records are removed automatically when the parent dl is deleted
     const files = await prisma.file.findMany({

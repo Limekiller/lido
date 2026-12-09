@@ -1,15 +1,20 @@
 "use server"
 
 import util from 'util'
+import { verifySessionAction } from '../auth/lib';
 const exec = util.promisify(require('child_process').exec)
 
 export const get = async () => {
-    let ingress_ip = await exec(`dig +short ${process.env.NEXTAUTH_URL.split('://')[1].split(':')[0]}`)
-    ingress_ip = ingress_ip.stdout.trim()
+    await verifySessionAction();
+
+    let ingress_ip
     const egress_ip = await exec('curl icanhazip.com')
 
     if (process.env.EGRESS_IP) {
         ingress_ip = process.env.EGRESS_IP
+    } else {
+        ingress_ip = await exec(`dig +short ${process.env.NEXTAUTH_URL.split('://')[1].split(':')[0]}`)
+        ingress_ip = ingress_ip.stdout.trim()
     }
 
     // If EGRESS_IP is not set in the .env file,

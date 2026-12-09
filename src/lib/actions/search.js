@@ -1,8 +1,10 @@
 "use server"
 
 import searchProviders from "@/lib/searchProviders/searchProviders"
+import { verifySessionAction } from "../auth/lib";
 
 export const search = async (query, source = 0) => {
+    await verifySessionAction();
 
     let sourceFunc = "piratebay";
     switch (source) {

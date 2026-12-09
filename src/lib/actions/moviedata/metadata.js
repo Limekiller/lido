@@ -1,5 +1,8 @@
 "use server"
 
+import { verifySessionAction } from "@/lib/auth/lib"
+import { getSeasonEpisodeFromTitle } from "@/lib/client/lib"
+
 const getFirstResultByYear = (results, year) => {
     for (const result of results) {
         if (result.media_type === 'person') continue
@@ -10,6 +13,8 @@ const getFirstResultByYear = (results, year) => {
 }
 
 export const fileInfo = async fullTitle => {
+    await verifySessionAction();
+    
     // Get filename if path is absolute
     fullTitle = decodeURI(fullTitle).split('/').slice(-1).join()
     // Remove file extension
@@ -27,14 +32,8 @@ export const fileInfo = async fullTitle => {
     let episode
 
     if (year == '' || year == '1080') {
-        title = fullTitle.split(/s[0-9]{2}e[0-9]{2}/i)[0]
         year = ''
-
-        const episodeString = fullTitle.split(title)[1].slice(0, 6).toLowerCase()
-        if (episodeString) {
-            season = episodeString.split('e')[0].slice(1, 3)
-            episode = episodeString.split('e')[1]
-        }
+        [season, episode] = getSeasonEpisodeFromTitle(fullTitle)
     }
 
     // Replace periods with spaces

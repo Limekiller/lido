@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma'
 import fs from 'fs-extra'
 import Zip from 'adm-zip'
+import { getRootCategory } from '@/lib/actions/category';
+import { getSeasonEpisodeFromTitle } from '@/lib/client/lib';
 
 /**
  * Convert SRT to VTT
@@ -59,8 +61,20 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
         name = split.slice(0, -1).join('.')
     }
 
-    // Get movie search results and select the first one
-    let movieResults = await fetch(`https://api.subsource.net/api/v1/movies/search?searchType=text&q=${name}`, {
+    // Get search results and select the first one
+    
+    const rootCat = await getRootCategory(categoryId)
+    const type = rootCat ? 'series' : 'movie';
+    let url = `https://api.subsource.net/api/v1/movies/search?searchType=text&q=${name}&type=${type}`
+
+    let season = 1
+    let episode = 0
+    if (type === 'series') {
+        [season, episode] = getSeasonEpisodeFromTitle(name)
+        url = url += `&season=${season}`
+    }
+
+    let movieResults = await fetch(url, {
         headers: {
             "X-API-Key": process.env.SUBSOURCE_API_KEY
         }
@@ -84,8 +98,7 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     const subId = searchResults.data[0].subtitleId
 
     // Unfortunately it provides downloads as a .zip containing the subtitle files, so we have to download it,
-    // write it to disk, extract the first entry (we're not going to bother trying to figure out the best one in the archive)
-    // and THEN convert it to vtt for videojs
+    // write it to disk, extract the entry we want and THEN convert it to vtt for videojs
 
     // Download zip to disk
     let subtitles = await fetch(`https://api.subsource.net/api/v1/subtitles/${subId}/download`, {
@@ -98,11 +111,13 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     fs.mkdirSync(tempPathName)
     fs.writeFileSync(`${tempPathName}/subtitles-${id}.zip`, Buffer.from(subtitles))
 
-    // Extract first SRT entry
+    // Extract SRT entries, and get first if it's a movie and the episode number if it's a series
     const zip = new Zip(`${tempPathName}/subtitles-${id}.zip`)
-    const subtitleFile = zip.getEntries().find(
-        e => !e.isDirectory && e.entryName.toLowerCase().endsWith('srt')
-    ) ?? null
+    const subtitleFiles = zip.getEntries().filter(
+        e => !e.isDirectory && e.entryName.toLowerCase().endsWith('.srt')
+    )
+    const subtitleFile = subtitleFiles[type === 'series' ? episode - 1 : 0] ?? null
+
     if (!subtitleFile) {
         return false
     }

@@ -1,9 +1,12 @@
 "use server"
 
+import { verifySessionAction } from "@/lib/auth/lib";
 import { prisma } from "@/lib/prisma"
 import { revalidatePath, refresh } from "next/cache"
 
 export const removeFromWatchLog = async (id, fileId) => {
+    await verifySessionAction();
+
     // Remove all items from watch log that share a download id with this file
     const file = await prisma.file.findFirst({
         where: {
@@ -35,6 +38,8 @@ export const removeFromWatchLog = async (id, fileId) => {
 }
 
 export const addToWatchLog = async (id, fileId) => {
+    await verifySessionAction();
+
     const createLog = await prisma.WatchLog.create({
         data: {
             fileId: fileId,

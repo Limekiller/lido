@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { deleteFile } from "@/app/api/file/[id]/route"
 import { refresh } from "next/cache"
+import { verifySessionAction } from "../auth/lib"
 
 const findRecursiveCats = async (catId, cats = []) => {
     cats.push(parseInt(catId))
@@ -20,7 +21,24 @@ const findRecursiveCats = async (catId, cats = []) => {
     return cats
 }
 
+export const getRootCategory = async catId => {
+    const thisCat = await prisma.category.findUnique({
+        where: {
+            id: catId
+        }
+    })
+
+    const parent = thisCat.parentId
+    if (parent) {
+        return (await getRootCategory(parent))
+    }
+
+    return catId
+}
+
 export const delete_ = async id => {
+    await verifySessionAction();
+
     // Get all categories inside this one
     let cats = await findRecursiveCats(id)
     cats = cats.sort((a, b) => {return parseInt(b) - parseInt(a)})
@@ -66,6 +84,8 @@ export const delete_ = async id => {
 }
 
 export const update = async (id, data) => {
+    await verifySessionAction();
+
     const newFile = await prisma.category.update({
         where: { id: parseInt(id) },
         data: data
@@ -79,6 +99,8 @@ export const update = async (id, data) => {
 }
 
 export const get = async id => {
+    await verifySessionAction();
+
     const category = await prisma.category.findUnique({
         where: { id: parseInt(id) },
         include: {
@@ -94,6 +116,8 @@ export const get = async id => {
 }
 
 export const create = async (name, parentId) => {
+    await verifySessionAction();
+
     const createCategory = await prisma.category.create({
         data: {
             name: name,

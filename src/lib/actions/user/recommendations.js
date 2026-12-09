@@ -1,8 +1,11 @@
 "use server"
 
+import { verifySessionAction } from "@/lib/auth/lib";
 import { prisma } from "@/lib/prisma"
 
 export const getRecommendations = async userId => {
+    await verifySessionAction();
+
     // get history from db
     const watchHistory = await prisma.WatchLog.findMany({
         include: {

@@ -54,6 +54,13 @@ export const verifySession = handler => {
     }
 }
 
+export const verifySessionAction = async () => {
+    const session = await getSession()
+    if (!session) {
+        throw new Error("User is not authorized")
+    }
+}
+
 export const verifyUserResource = async (req, userId) => {
     const secret = process.env.NEXTAUTH_SECRET
     const session = await getSession()
