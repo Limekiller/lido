@@ -32,7 +32,9 @@ const SpatialNav = () => {
                 selector: `.switcher button, #profile`,
                 leaveFor: {
                     left: '',
-                    down: ''
+                    down: '',
+                    right: '@topbar',
+                    up: '@navbar'
                 }
             }
         )
@@ -53,7 +55,19 @@ const SpatialNav = () => {
         SpatialNavigation.makeFocusable('navbar')
         SpatialNavigation.focus(document.querySelector('#home'))
 
-        SpatialNavigation.add('add', {selector: `#add`})
+        // Create a separate section for the top bar
+        SpatialNavigation.add(
+            'topbar', {
+                selector: `#search, .breadcrumb, #viewchanger`, 
+                leaveFor: {
+                    right: '',
+                    down: '@mainNav'
+                },
+                defaultElement: '#search'
+            }
+        )
+
+        SpatialNavigation.add('add', {selector: `#add`, leaveFor: {right: "", down: ""}})
 
         // Create a catch-all section for everything else
         SpatialNavigation.add(
@@ -62,13 +76,16 @@ const SpatialNav = () => {
                 .login a,
                 .login button,
                 .login input,
-                #search,
-                .pageContainer a, 
+                .pageContainer div a:not(.breadcrumb), 
+                .pageContainer button:not(#viewchanger):not(#add), 
                 .pageContainer input, 
-                .pageContainer button, 
                 .folderContainer, 
                 .file
-          `
+            `,
+            leaveFor: {
+                down: "",
+                right: "@add"
+            }
         })
         SpatialNavigation.makeFocusable('mainNav')
 
@@ -79,7 +96,7 @@ const SpatialNav = () => {
             }
             if (document.activeElement.closest('.pageContainer') && keyboard) {
                 const position = document.activeElement.getBoundingClientRect()
-                window.scrollTo({ left: position.left, top: position.top + window.scrollY - (window.innerHeight / 1.5), behavior: 'smooth' })
+                window.scrollTo({ left: position.left, top: position.top + window.scrollY - (window.innerHeight / 1.75), behavior: 'smooth' })
             }
         }, true)
 

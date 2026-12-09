@@ -29,14 +29,14 @@ const BreadcrumbTrail = () => {
         clientFetchCategoryNames(pathname)
     }, [pathname]);
 
-    return <div className={styles.BreadcrumbTrail}>
+    return <div className={styles.BreadcrumbTrail} id="#breadcrumbs">
         {pathname.slice(1).split("/").map((pathElem, index) => {
             let link = ''
             for (let i = 0; i < index + 1; i++) {
                 link += `/${pathname.slice(1).split('/')[i]}`
             }
             return <div className={styles.link} key={pathElem}>
-                <Link href={link} key={pathElem}>
+                <Link href={link} key={pathElem} className='breadcrumb'>
                     <span>{categoryNames[pathElem] || ''}</span>
                 </Link>
                 {index < pathname.slice(1).split("/").length - 1 ? "/" : ''}

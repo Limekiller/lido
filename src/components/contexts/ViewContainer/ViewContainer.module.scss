@@ -4,4 +4,9 @@
     margin-top: 0.75rem;
     display: flex;
     align-items: center;
+
+    &:hover, &:focus {
+        color: gold;
+        outline: none;
+    }
 }

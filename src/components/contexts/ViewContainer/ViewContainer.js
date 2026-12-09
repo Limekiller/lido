@@ -35,6 +35,7 @@ const ViewContainer = ({ children }) => {
         <button 
             className={`${styles.ViewContainer} unstyled`} 
             onClick={updateView}
+            id="viewchanger"
         >
             <span className="material-icons">{view === 'poster' ? 'view_list' : 'grid_view'}</span>
         </button>
