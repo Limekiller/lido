@@ -11,7 +11,7 @@ const Navbar = ({ users, hidden = false }) => {
 
     return <div className={`${styles.Navbar} sidebar ${hidden ? styles.hidden : ''}`}>
         <div className={`${styles.topOptions} topOptions`}>
-            <Link href='/'><span className="material-icons">cottage</span></Link>
+            <Link href='/' id='home'><span className="material-icons">cottage</span></Link>
             <div className={styles.divider} />
             <Link href='/movies' id='movies'><span className="material-icons">theaters</span></Link>
             <Link href='/tv'><span className="material-icons">tv</span></Link>

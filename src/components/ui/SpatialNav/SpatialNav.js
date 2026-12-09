@@ -42,15 +42,16 @@ const SpatialNav = () => {
         SpatialNavigation.add(
             'navbar', {
                 selector: `.topOptions a, #profile`, 
-                defaultElement: '#movies',
+                defaultElement: '#home',
                 leaveFor: {
                     left: '',
                     down: ''
-                }
+                },
+                enterTo: 'default-element'
             }
         )
         SpatialNavigation.makeFocusable('navbar')
-        SpatialNavigation.focus(document.querySelector('#movies'))
+        SpatialNavigation.focus(document.querySelector('#home'))
 
         SpatialNavigation.add('add', {selector: `#add`})
 

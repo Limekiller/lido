@@ -143,6 +143,7 @@ button {
 // Hack for setting the add button state
 .hasMessages .addButton {
     transform: rotate(45deg);
+    z-index: 6;
 }
 
 // Hack for hiding the floating add button

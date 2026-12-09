@@ -33,7 +33,7 @@ const AccountSwitcher = ({ users }) => {
             className={styles.profile}
             style={{
                 position: 'relative',
-                zIndex: 2
+                zIndex: 4
             }}
         >
             <img alt="User profile image" src={session.data.user.image ? `/api/file/${session.data.user.image}` : '/images/user.jpg'} />
