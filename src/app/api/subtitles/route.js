@@ -60,24 +60,26 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     const rootCat = await getRootCategory(categoryId)
     const type = rootCat ? 'series' : 'movie';
 
-    // First, try to get the IMDB ID from the saved metadata so we can get the exact movie or show
-    let savedMetadata = null
-    const result = await prisma.file.findUnique({where: { id: id }, select: { metadata: true }})
-    if (result && result.metadata) {
-        try {
-            savedMetadata = JSON.parse(result.metadata)
-        } catch {}
-    }
-
+    // First, try to get the IMDB ID from the saved metadata so we can get the exact movie (doesn't seem to work right for shows)
     let imdbId = null
-    if (savedMetadata) {
-        let tmdbResults = await fetch(`https://api.themoviedb.org/3/movie/${savedMetadata.id}/external_ids`, {
-            headers: {
-                "Authorization": `Bearer ${process.env.TMDB_API_KEY}`
-            }
-        })
-        tmdbResults = await tmdbResults.json()
-        imdbId = tmdbResults.imdb_id
+    if (type === 'movie') {
+        let savedMetadata = null
+        const result = await prisma.file.findUnique({where: { id: id }, select: { metadata: true }})
+        if (result && result.metadata) {
+            try {
+                savedMetadata = JSON.parse(result.metadata)
+            } catch {}
+        }
+
+        if (savedMetadata) {
+            let tmdbResults = await fetch(`https://api.themoviedb.org/3/movie/${savedMetadata.id}/external_ids`, {
+                headers: {
+                    "Authorization": `Bearer ${process.env.TMDB_API_KEY}`
+                }
+            })
+            tmdbResults = await tmdbResults.json()
+            imdbId = tmdbResults.imdb_id
+        }
     }
 
     if (imdbId) {
