@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma'
 import fs from 'fs-extra'
 import Zip from 'adm-zip'
 import { getRootCategory } from '@/lib/actions/category';
-import { getSeasonEpisodeFromTitle } from '@/lib/client/lib';
+import { guessDataFromTitle } from '@/lib/client/lib';
 
 /**
  * Convert SRT to VTT
@@ -54,30 +54,16 @@ const convertSrtCue = (caption) => {
 }
 
 const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
-    // strip extension from name, if necessary
-    const split = name.split('.')
-    name = split[0]
-    if (split.length > 1) {
-        name = split.slice(0, -1).join('.')
-    }
 
     // Get search results and select the first one
+    const metadata = guessDataFromTitle(name)
     
     const rootCat = await getRootCategory(categoryId)
     const type = rootCat ? 'series' : 'movie';
-    let url = `https://api.subsource.net/api/v1/movies/search?searchType=text&q=${name}&type=${type}`
+    let url = `https://api.subsource.net/api/v1/movies/search?searchType=text&q=${metadata.title}&type=${type}`
 
-    let season = 1
-    let episode = 0
-    if (type === 'series') {
-        const epInfo = getSeasonEpisodeFromTitle(name)
-        if (epInfo) {
-            season = epInfo.season
-            episode = epInfo.episode
-            if (season) {
-                url = url += `&season=${season}`
-            }
-        }
+    if (type === 'series' && metadata.season) {
+        url += `&season=${metadata.season}`
     }
 
     let movieResults = await fetch(url, {
@@ -123,7 +109,7 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
         e => !e.isDirectory && e.entryName.toLowerCase().endsWith('.srt')
     )
     subtitleFiles.sort((a, b) => a.entryName.localeCompare(b.entryName));
-    const subtitleFile = subtitleFiles[type === 'series' && episode ? episode - 1 : 0] ?? null
+    const subtitleFile = subtitleFiles[type === 'series' && metadata.episode ? metadata.episode - 1 : 0] ?? null
 
     if (!subtitleFile) {
         return false

@@ -1,7 +1,7 @@
 "use server"
 
 import { verifySessionAction } from "@/lib/auth/lib"
-import { getSeasonEpisodeFromTitle } from "@/lib/client/lib"
+import { guessDataFromTitle } from "@/lib/client/lib"
 
 const getFirstResultByYear = (results, year) => {
     for (const result of results) {
@@ -15,34 +15,9 @@ const getFirstResultByYear = (results, year) => {
 export const fileInfo = async fullTitle => {
     await verifySessionAction();
     
-    // Get filename if path is absolute
-    fullTitle = decodeURI(fullTitle).split('/').slice(-1).join()
-    // Remove file extension
-    fullTitle = fullTitle.split('.')
-    if (fullTitle.length > 1) {
-        fullTitle = fullTitle.slice(0, -1).join('.')
-    } else {
-        fullTitle = fullTitle[0]
-    }
-    // Split at any four-digit numbers and get first part
-    let title = fullTitle.split(/[0-9]{4}/)[0]
-    let year = fullTitle.split(title)[1]?.slice(0, 4)
+    const metadata = guessDataFromTitle(fullTitle)
 
-    let season
-    let episode
-    if (year == '' || year == '1080') {
-        year = ''
-        const results = getSeasonEpisodeFromTitle(fullTitle)
-        if (results) {
-            season = results.season
-            episode = results.episode
-        }
-    }
-
-    // Replace periods with spaces
-    title = title.replaceAll('.', ' ')
-
-    let TMDBLink = `https://api.themoviedb.org/3/search/multi?query=${encodeURIComponent(title)}`
+    let TMDBLink = `https://api.themoviedb.org/3/search/multi?query=${encodeURIComponent(metadata.title)}`
     let data = await fetch(TMDBLink, {
         headers: {
             'Authorization': `Bearer ${process.env.TMDB_API_KEY}`
@@ -51,8 +26,8 @@ export const fileInfo = async fullTitle => {
 
     data = await data.json()
 
-    if (year) {
-        data = getFirstResultByYear(data.results, year)
+    if (metadata.year) {
+        data = getFirstResultByYear(data.results, metadata.year)
     } else {
         for (const result of data.results) {
             if (result.media_type === 'person') continue
@@ -63,8 +38,8 @@ export const fileInfo = async fullTitle => {
 
     // If it's an episode, let's also get data for the specific episode
     const seriesId = data?.id
-    if (season && episode) {
-        let episodeData = await fetch(`https://api.themoviedb.org/3/tv/${seriesId}/season/${season}/episode/${episode}`, {
+    if (metadata.season && metadata.episode) {
+        let episodeData = await fetch(`https://api.themoviedb.org/3/tv/${seriesId}/season/${metadata.season}/episode/${metadata.episode}`, {
             headers: {
                 'Authorization': `Bearer ${process.env.TMDB_API_KEY}`
             }
