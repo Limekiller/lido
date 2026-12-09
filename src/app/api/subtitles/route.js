@@ -70,8 +70,14 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     let season = 1
     let episode = 0
     if (type === 'series') {
-        [season, episode] = getSeasonEpisodeFromTitle(name)
-        url = url += `&season=${season}`
+        const epInfo = getSeasonEpisodeFromTitle(name)
+        if (epInfo) {
+            season = epInfo.season
+            episode = epInfo.episode
+            if (season) {
+                url = url += `&season=${season}`
+            }
+        }
     }
 
     let movieResults = await fetch(url, {
@@ -116,7 +122,8 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     const subtitleFiles = zip.getEntries().filter(
         e => !e.isDirectory && e.entryName.toLowerCase().endsWith('.srt')
     )
-    const subtitleFile = subtitleFiles[type === 'series' ? episode - 1 : 0] ?? null
+    subtitleFiles.sort((a, b) => a.entryName.localeCompare(b.entryName));
+    const subtitleFile = subtitleFiles[type === 'series' && episode ? episode - 1 : 0] ?? null
 
     if (!subtitleFile) {
         return false

@@ -6,16 +6,16 @@ export const getTimestampFromDuration = duration => {
 }
 
 export const getSeasonEpisodeFromTitle = title => {
-    const name = title.split(/s[0-9]{2}\s?e[0-9]{2}/i)[0]
-
-    const episodeString = title.split(name)[1].slice(0, 6).toLowerCase()
-    if (episodeString) {
-        const season = episodeString.split('e')[0].slice(1, 3)
-        const episode = episodeString.split('e')[1]
-        return [season, episode]
+    const s_e_regex = /s[0-9]{2}\s?e[0-9]{2}/i
+    let episodeString = s_e_regex.exec(title)
+    if (episodeString[0]) {
+        episodeString = episodeString[0].toLowerCase()
+        const season = parseInt(episodeString.split('e')[0].slice(1, 3))
+        const episode = parseInt(episodeString.split('e')[1])
+        return {season: season, episode: episode}
     }
 
-    return [false, false]
+    return false
 }
 
 export const clientLibFunctions = {

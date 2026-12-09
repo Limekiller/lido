@@ -30,10 +30,13 @@ export const fileInfo = async fullTitle => {
 
     let season
     let episode
-
     if (year == '' || year == '1080') {
         year = ''
-        [season, episode] = getSeasonEpisodeFromTitle(fullTitle)
+        const results = getSeasonEpisodeFromTitle(fullTitle)
+        if (results) {
+            season = results.season
+            episode = results.episode
+        }
     }
 
     // Replace periods with spaces
