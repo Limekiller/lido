@@ -8,7 +8,7 @@ export const POST = verifySession(
 
         // When we add a new video file, attempt to get the metadata for it
         if (data.area === 'video') {
-            let metadata = await fileInfo(data.name)
+            let metadata = await fileInfo(data.name, true)
             metadata = JSON.stringify(metadata)
             data.metadata = metadata
         }

@@ -12,8 +12,8 @@ const getFirstResultByYear = (results, year) => {
     }
 }
 
-export const fileInfo = async fullTitle => {
-    await verifySessionAction();
+export const fileInfo = async (fullTitle, authenticated = false) => {
+    await verifySessionAction(authenticated);
     
     const metadata = guessDataFromTitle(fullTitle)
 

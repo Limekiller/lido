@@ -6,7 +6,7 @@ export const PUT = verifySession(
     async (req, { params }) => {
         const id = (await params).id
         const data = await req.json()
-        const updateResponse = await update(id, data)
+        const updateResponse = await update(id, data, true)
         return Response.json(updateResponse)
     }
 )

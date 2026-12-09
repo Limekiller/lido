@@ -54,7 +54,9 @@ export const verifySession = handler => {
     }
 }
 
-export const verifySessionAction = async () => {
+export const verifySessionAction = async (autheticated = false) => {
+    if (autheticated) return
+    
     const session = await getSession()
     if (!session) {
         throw new Error("User is not authorized")

@@ -120,8 +120,8 @@ export const details = async id => {
     }
 }
 
-export const update = async (id, data) => {
-    await verifySessionAction();
+export const update = async (id, data, authenticated = false) => {
+    await verifySessionAction(authenticated);
 
     let download = await prisma.download.update({
         where: {

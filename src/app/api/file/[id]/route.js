@@ -79,7 +79,7 @@ export const PUT = verifySession(
 
         // If we're updating the name, refetch the metadata
         if (data.name) {
-            let metadata = await fileInfo(data.name)
+            let metadata = await fileInfo(data.name, true)
             metadata = JSON.stringify(metadata)
             newData.metadata = metadata
         }

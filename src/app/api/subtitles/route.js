@@ -55,12 +55,37 @@ const convertSrtCue = (caption) => {
 
 const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
 
-    // Get search results and select the first one
+    let url = `https://api.subsource.net/api/v1/movies/search`
     const metadata = guessDataFromTitle(name)
-    
     const rootCat = await getRootCategory(categoryId)
     const type = rootCat ? 'series' : 'movie';
-    let url = `https://api.subsource.net/api/v1/movies/search?searchType=text&q=${metadata.title}&type=${type}`
+
+    // First, try to get the IMDB ID from the saved metadata so we can get the exact movie or show
+    let savedMetadata = null
+    const result = await prisma.file.findUnique({where: { id: id }, select: { metadata: true }})
+    if (result && result.metadata) {
+        try {
+            savedMetadata = JSON.parse(result.metadata)
+        } catch {}
+    }
+
+    let imdbId = null
+    if (savedMetadata) {
+        let tmdbResults = await fetch(`https://api.themoviedb.org/3/movie/${savedMetadata.id}/external_ids`, {
+            headers: {
+                "Authorization": `Bearer ${process.env.TMDB_API_KEY}`
+            }
+        })
+        tmdbResults = await tmdbResults.json()
+        imdbId = tmdbResults.imdb_id
+    }
+
+    if (imdbId) {
+        url += `?searchType=imdb&imdb=${imdbId}`
+    } else {
+        // We couldn't get the IMDB ID... Let's use the parsed title as before
+        url += `?searchType=text&q=${metadata.title}&type=${type}`
+    }
 
     if (type === 'series' && metadata.season) {
         url += `&season=${metadata.season}`
