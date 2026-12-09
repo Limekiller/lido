@@ -95,6 +95,7 @@ const SpatialNav = () => {
                 return
             }
             if (document.activeElement.closest('.pageContainer') && keyboard) {
+                if (document.activeElement.id === 'add') return
                 const position = document.activeElement.getBoundingClientRect()
                 window.scrollTo({ left: position.left, top: position.top + window.scrollY - (window.innerHeight / 1.75), behavior: 'smooth' })
             }
