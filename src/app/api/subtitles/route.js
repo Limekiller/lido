@@ -53,41 +53,74 @@ const convertSrtCue = (caption) => {
     return cue;
 }
 
+const getImdbId = async (id) => {
+    let savedMetadata = null
+    const result = await prisma.file.findUnique({where: { id: id }, select: { metadata: true }})
+    if (result && result.metadata) {
+        try {
+            savedMetadata = JSON.parse(result.metadata)
+        } catch {}
+    }
+
+    let imdbId = null
+    if (savedMetadata) {
+        let tmdbResults = await fetch(`https://api.themoviedb.org/3/movie/${savedMetadata.id}/external_ids`, {
+            headers: {
+                "Authorization": `Bearer ${process.env.TMDB_API_KEY}`
+            }
+        })
+        tmdbResults = await tmdbResults.json()
+        imdbId = tmdbResults.imdb_id
+    }
+
+    return imdbId
+}
+
+const getBestSubMatch = (searchResults, ourRelease, type, season = 0, episode = 0) => {
+    season = String(season).padStart(2, 0)
+    episode = String(episode).padStart(2, 0)
+
+    // Try to match exact release
+    let subId = null
+    for (let result of searchResults.data) {
+        if (result.releaseInfo.includes(ourRelease)) {
+            subId = result.subtitleId
+            break
+        }
+    }
+    // We couldn't? If it's a series, try to get one that includes the s_e_ info
+    // Otherwise, just get the first one
+    if (!subId) {
+        subId = searchResults.data[0].subtitleId
+        if (type === 'series') {
+            for (let result of searchResults.data) {
+                if (result.releaseInfo[0].toLowerCase().includes(`s${season}e${episode}`)) {
+                    subId = result.subtitleId
+                    break
+                }
+            }
+        }
+    }
+    return subId
+}
+
 const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
 
     let url = `https://api.subsource.net/api/v1/movies/search`
     const metadata = guessDataFromTitle(name)
     const rootCat = await getRootCategory(categoryId)
     const type = rootCat ? 'series' : 'movie';
+    const download = await prisma.download.findUnique({where: {id: downloadId}})
 
-    // First, try to get the IMDB ID from the saved metadata so we can get the exact movie (doesn't seem to work right for shows)
-    let imdbId = null
-    if (type === 'movie') {
-        let savedMetadata = null
-        const result = await prisma.file.findUnique({where: { id: id }, select: { metadata: true }})
-        if (result && result.metadata) {
-            try {
-                savedMetadata = JSON.parse(result.metadata)
-            } catch {}
-        }
-
-        if (savedMetadata) {
-            let tmdbResults = await fetch(`https://api.themoviedb.org/3/movie/${savedMetadata.id}/external_ids`, {
-                headers: {
-                    "Authorization": `Bearer ${process.env.TMDB_API_KEY}`
-                }
-            })
-            tmdbResults = await tmdbResults.json()
-            imdbId = tmdbResults.imdb_id
-        }
-    }
-
+    // First, try to get the IMDB ID from the saved metadata so we can get the exact movie or show
+    const imdbId = await getImdbId(id)
     if (imdbId) {
         url += `?searchType=imdb&imdb=${imdbId}`
     } else {
         // We couldn't get the IMDB ID... Let's use the parsed title as before
-        url += `?searchType=text&q=${metadata.title}&type=${type}`
+        url += `?searchType=text&q=${metadata.title}`
     }
+    url += `&type=${type}`
 
     if (type === 'series' && metadata.season) {
         url += `&season=${metadata.season}`
@@ -104,7 +137,7 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     }
     const movieId = movieResults.data[0].movieId
 
-    // Get subtitle search results for the movie ID and select the first one
+    // Get subtitle search results for the movie ID
     let searchResults = await fetch(`https://api.subsource.net/api/v1/subtitles?movieId=${movieId}&language=english`, {
         headers: {
             "X-API-Key": process.env.SUBSOURCE_API_KEY
@@ -114,7 +147,13 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     if (searchResults.data.length === 0) {
         return false
     }
-    const subId = searchResults.data[0].subtitleId
+    const subId = getBestSubMatch(
+        searchResults, 
+        download.name, 
+        type, 
+        metadata.season, 
+        metadata.episode
+    )
 
     // Unfortunately it provides downloads as a .zip containing the subtitle files, so we have to download it,
     // write it to disk, extract the entry we want and THEN convert it to vtt for videojs
@@ -130,15 +169,20 @@ const getSubsFromSubsource = async (id, name, categoryId, downloadId) => {
     fs.mkdirSync(tempPathName)
     fs.writeFileSync(`${tempPathName}/subtitles-${id}.zip`, Buffer.from(subtitles))
 
-    // Extract SRT entries, and get first if it's a movie and the episode number if it's a series
+    // Extract SRT entries
     const zip = new Zip(`${tempPathName}/subtitles-${id}.zip`)
     const subtitleFiles = zip.getEntries().filter(
         e => !e.isDirectory && e.entryName.toLowerCase().endsWith('.srt')
     )
     subtitleFiles.sort((a, b) => a.entryName.localeCompare(b.entryName));
-    const subtitleFile = subtitleFiles[type === 'series' && metadata.episode ? metadata.episode - 1 : 0] ?? null
+    // If there's multiple files and it's a series, get the episodeth-entry. Otherwise just get the first one
+    let subtitleFile = subtitleFiles[0] ?? null
+    if (subtitleFiles.length > 1 && type === 'series') {
+        subtitleFile = subtitleFiles[metadata.episode ? metadata.episode - 1 : 0] ?? null
+    }
 
     if (!subtitleFile) {
+        fs.rmSync(tempPathName, { recursive: true, force: true })
         return false
     }
 
