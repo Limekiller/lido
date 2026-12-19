@@ -6,13 +6,13 @@ import { verifySessionAction } from "../auth/lib";
 export const search = async (query, source = 0) => {
     await verifySessionAction();
 
-    let sourceFunc = "piratebay";
+    let sourceFunc = "knaben";
     switch (source) {
         case 0:
-            sourceFunc = "piratebay";
+            sourceFunc = "knaben";
             break;
         case 1:
-            sourceFunc = "limetorrents";
+            sourceFunc = "piratebay";
             break;
     }
 
