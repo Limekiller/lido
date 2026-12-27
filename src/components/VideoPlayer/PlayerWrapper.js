@@ -20,6 +20,7 @@ const PlayerWrapper = ({
     lastAction,
     chatOpen = false
 }) => {
+
     return <Player>
         <Container>
             <Gesture type="tap" region="center" action="speedUp" value={0} />

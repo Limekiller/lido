@@ -101,13 +101,13 @@ const Overlay = ({
                         >
                             <span className="material-icons">download</span>
                         </a>
-                        <Link 
+                        <a 
                             href={`/party/?fileId=${fileId}&mime=${mimetype}`}
                             title="Start a watchparty"
                             className={`unstyled ${styles.option}`}
                         >
                             <span className="material-icons">celebration</span>
-                        </Link>
+                        </a>
                     </div></>
                 : "" }
             </div>

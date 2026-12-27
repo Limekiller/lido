@@ -4,7 +4,7 @@ import '@videojs/react/video/skin.css';
 import { Video, VideoSkin } from '@videojs/react/video';
 
 import { useSession } from 'next-auth/react'
-import { useEffect, useState, useRef, useContext, useCallback } from 'react'
+import { useEffect, useState, useRef, useContext, useCallback, useLayoutEffect } from 'react'
 import MessageContext from '@/lib/contexts/MessageContext'
 import ToastContext from '@/lib/contexts/ToastContext'
 
@@ -33,6 +33,7 @@ const VideoPlayer = ({
     const messageFunctions = useContext(MessageContext)
     const toastFunctions = useContext(ToastContext)
     const subtitlesEnabled = useRef(false)
+    const videoEl = useRef()
 
     const [showOverlay, setShowOverlay] = useState(true)
     const [nextEpisode, setNextEpisode] = useState(null)
@@ -173,7 +174,7 @@ const VideoPlayer = ({
         const timeout = setTimeout(() => {
             addToWatchLog(session.data.user.id, fileId)
         }, 3e4);
-
+    
         return () => {
             document.removeEventListener('keydown', keyDownHandler)
             window.removeEventListener('popstate', messageFunctions.popMessage)
@@ -182,6 +183,18 @@ const VideoPlayer = ({
             clearTimeout(timeout)
         }
     }, [])
+
+    // Seems to be needed to unload the video from memory?
+    // VideoJS 10 docs say that this gets done automatically but apparently not
+    // What a surprise that this vibecoded bullshit sucks ass
+    useLayoutEffect(() => {
+        return () => {
+            videoEl.current.removeAttribute('src')
+            videoEl.current.load()
+            videoEl.current.remove()
+            player.destroy()
+        };
+    }, []);
 
     // party control via ws
     useEffect(() => {
@@ -253,13 +266,11 @@ const VideoPlayer = ({
                     id='video'
                     autoPlay={partyModeActive ? false : true}
                     crossOrigin="anonymous"
+                    ref={videoEl}
                 >
                     <track kind="captions" src={`/api/subtitles?id=${fileId}`} srcLang="en" />
                     <source
                         src={`/api/video/${fileId}?mime=${mimetype}` + (roomId ? `&room=${roomId}` : "")}
-                        // Even though we could set the correct mimetype, it doesn't work?
-                        // It only works if we just claim everything is mp4? Um, OKAAAYYY (Tim Robinson voice)
-                        type='video/mp4'
                     />
 
                     // The new, fucking terrible, vibecoded Video.js doesn't provide any way to deregister key listeners
