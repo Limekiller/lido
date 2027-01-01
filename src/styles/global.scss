@@ -199,6 +199,20 @@ button {
     .video-status-indicators {
         display: none;
     }
+
+    .media-time-value {
+        font-family: halyard-text, sans-serif;
+        margin-top: -3px;
+    }
+
+    button.media-time-toggle {
+        background: unset !important;
+        box-shadow: unset !important;
+        transform: unset !important;
+        padding: unset !important;
+        outline: none !important;
+        margin-top: -3px;
+    }
 }
 
 ::cue {
@@ -222,7 +236,7 @@ button {
         padding: 0 2rem;
     }
 
-    button {
+    button:not(.media-time-toggle) {
         display: none;
     }
 

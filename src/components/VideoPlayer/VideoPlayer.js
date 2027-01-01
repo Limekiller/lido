@@ -107,8 +107,8 @@ const VideoPlayer = ({
     useEffect(() => {
         if (!player.target) return;
         if (!partyModeActive) player.play()
-        const video = document.querySelector('video');
 
+        const video = document.querySelector('video');
         video.addEventListener('pause', () => {
             if (video.seeking) return
             setthumbnailsActive(false)
@@ -117,7 +117,6 @@ const VideoPlayer = ({
                 partyListeners.pause()
             }
         })
-
         video.addEventListener('play', () => {
             if (document.querySelector('video').classList.contains('hasInitiatedPlay')) {
                 setShowOverlay(0)
@@ -126,14 +125,16 @@ const VideoPlayer = ({
                 partyListeners.play()
             }
         })
-
         video.addEventListener('seeked', () => {
             if (partyListeners) {
                 partyListeners.seek(player.currentTime)
             }
         })
-
         video.addEventListener('touchend', reportUserActivity)
+
+        // Disabling this the way the docs say doesn't actually work unsurprisingly
+        document.querySelector('.media-context-menu-popup')?.remove()
+        document.querySelector('.media-time-toggle').disabled = true;
     }, [player.target])
 
     // Set focus to play button when the overlay appears
@@ -189,10 +190,12 @@ const VideoPlayer = ({
     // What a surprise that this vibecoded bullshit sucks ass
     useLayoutEffect(() => {
         return () => {
-            videoEl.current.removeAttribute('src')
-            videoEl.current.load()
-            videoEl.current.remove()
-            player.destroy()
+            if (player.target && videoEl.current) {
+                videoEl.current.removeAttribute('src')
+                videoEl.current.load()
+                videoEl.current.remove()
+                player.destroy()
+            }
         };
     }, []);
 
